@@ -58,8 +58,22 @@ const readyGifts = computed<ReadyGift[]>(() => {
   }
 
   return [...giftsByPerson.values()]
-      .filter(personGifts => personGifts.every(g => g.status === GiftStatus.AtHome))
-      .flat()
+      .filter(personGifts => {
+        const relevantGifts = personGifts.filter(g => g.status !== GiftStatus.Given);
+
+        const allAtHomeOrWrapped = relevantGifts.every(
+            g => g.status === GiftStatus.AtHome || g.status === GiftStatus.Wrapped,
+        );
+        const hasAtHome = relevantGifts.some(g => g.status === GiftStatus.AtHome);
+
+        return allAtHomeOrWrapped && hasAtHome;
+      })
+      .flatMap(personGifts => {
+        return [...personGifts].sort((a, b) => {
+          if (a.status === b.status) return 0;
+          return a.status === GiftStatus.AtHome ? -1 : 1;
+        });
+      })
       .map(gift => {
         const person = people.value.find(p => p.id === gift.personId);
 
@@ -71,6 +85,20 @@ const readyGifts = computed<ReadyGift[]>(() => {
         };
       });
 });
+
+const unpackedPeopleCount = computed(() => {
+  const personIds = new Set(
+      readyGifts.value
+          .filter(g => g.status === GiftStatus.AtHome)
+          .map(g => g.personId),
+  );
+
+  return personIds.size;
+});
+
+function onUpdateStatus(id: Gift['id'], value: GiftStatus) {
+  giftStore.updateGift(id, 'status', value);
+}
 
 onMounted(() => {
   giftStore.getGiftsList();
@@ -104,7 +132,7 @@ onUnmounted(() => {
             </Title>
 
             <Text>
-              ({{ readyGifts.length }})
+              ({{ unpackedPeopleCount }})
             </Text>
           </div>
 
@@ -134,7 +162,9 @@ onUnmounted(() => {
       </template>
 
       <template #cell-title="{ item }: { item: ReadyGift }">
-        {{ item.title }}
+        <span :class="{ 'text-decoration-line-through text-disabled': item.status === GiftStatus.Wrapped }">
+          {{ item.title }}
+        </span>
       </template>
 
       <template #cell-personIcon="{ item }: { item: ReadyGift }">
@@ -152,15 +182,13 @@ onUnmounted(() => {
         <StatusChipSelect
           :items="GiftStatusItems"
           :model-value="item.status"
-          @update:model-value="(value) => {
-            giftStore.updateGift(item.id, 'status', value as GiftStatus)
-          }"
+          @update:model-value="(value) => onUpdateStatus(item.id, value as GiftStatus)"
         />
       </template>
 
       <template #no-data>
         <Text>
-          Нет людей с полным комплектом подарков для выбранного праздника
+          Все подарки упакованы 🎁
         </Text>
       </template>
     </DataTable>
