@@ -5,6 +5,17 @@ import vueA11y from 'eslint-plugin-vuejs-accessibility'
 import vueParser from 'vue-eslint-parser'
 
 export default [
+  {
+    ignores: [
+      'dist/**',
+      'dist-ssr/**',
+      'node_modules/**',
+      'coverage/**',
+      'public/**',
+      '*.local',
+    ],
+  },
+
   ...pluginVue.configs['flat/strongly-recommended'],
   ...vueA11y.configs['flat/recommended'],
   ...vuetify.configs['flat/base'],
