@@ -60,25 +60,14 @@ onUnmounted(() => {
     >
       <div class="d-flex justify-space-between align-start">
         <div class="d-flex align-center">
-          <v-avatar
-            v-if="holiday.icon"
-            class="mr-4"
-            color="primary"
-            size="32"
-            variant="tonal"
-          >
-            <v-icon
-              :icon="holiday.icon"
-              size="20"
-            />
-          </v-avatar>
-
           <div class="d-flex flex-column ga-1">
             <Title :text="holiday.title" />
 
             <Text>Дата: {{ formatDate(holiday.date) }}</Text>
 
-            <Text v-if="holiday.note">Заметка: {{ holiday.note }}</Text>
+            <Text v-if="holiday.note">
+              Заметка: {{ holiday.note }}
+            </Text>
           </div>
         </div>
 
@@ -101,8 +90,8 @@ onUnmounted(() => {
 
     <ConfirmDialog
       :model-value="isConfirmDeleteOpen"
-      title="Удаление праздника"
       message="Вы уверены, что хотите удалить этот праздник? Все подарки останутся без группы."
+      title="Удаление праздника"
       @confirm="confirmDeleteHoliday"
     />
   </div>
